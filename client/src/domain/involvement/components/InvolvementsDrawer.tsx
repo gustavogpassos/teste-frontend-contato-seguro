@@ -9,6 +9,7 @@ import type { Record } from '@domain/record/record.type';
 
 import { listInvolvements } from '../api/list-involvements.service';
 import { type Involvement, type InvolvementType, TYPE_LABELS } from '../involvement.type';
+import { AddInvolvementForm } from './AddInvolvementForm';
 
 const TYPE_COLORS = {
     whistleblower: 'blue',
@@ -90,10 +91,22 @@ export function InvolvementsDrawer({ record, onClose }: Props) {
         anonymityTag = <Tag color="orange">Anônimo</Tag>;
     }
 
+    const linkedPersonIds: number[] = [];
+    for (const involvement of involvements) {
+        linkedPersonIds.push(involvement.person_id);
+    }
+
     return (
         <Drawer open title={record.title} width={720} onClose={onClose}>
+            {/* Hidden while loading, so after each link the form comes back empty. */}
             <Show when={!isLoading}>
                 <p>{anonymityTag}</p>
+
+                <AddInvolvementForm
+                    recordId={record.id}
+                    linkedPersonIds={linkedPersonIds}
+                    onAdded={fetchInvolvements}
+                />
             </Show>
 
             <Table
