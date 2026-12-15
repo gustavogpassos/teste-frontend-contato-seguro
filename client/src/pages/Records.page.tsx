@@ -51,6 +51,7 @@ export function Records() {
                         isCreateModalVisible,
                         isEditModalVisible,
                         record,
+                        setRecordId,
                         isInvolvementsDrawerVisible,
                         setIsInvolvementsDrawerVisible,
                     }) => (
@@ -87,7 +88,11 @@ export function Records() {
                             {isInvolvementsDrawerVisible && record && (
                                 <InvolvementsDrawer
                                     record={record}
-                                    onClose={() => setIsInvolvementsDrawerVisible(false)}
+                                    onClose={() => {
+                                        setIsInvolvementsDrawerVisible(false);
+                                        // Same as the edit modal: a kept id breaks the page if that record is deleted later.
+                                        setRecordId(null);
+                                    }}
                                 />
                             )}
                         </Fragment>
