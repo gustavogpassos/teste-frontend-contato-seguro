@@ -24,27 +24,31 @@ type Props = {
 const TYPE_OPTIONS = [
     { value: 'whistleblower', label: TYPE_LABELS.whistleblower },
     { value: 'witness', label: TYPE_LABELS.witness },
-    { value: 'victim', label:TYPE_LABELS.victim },
+    { value: 'victim', label: TYPE_LABELS.victim },
     { value: 'denounced', label: TYPE_LABELS.denounced },
 ];
 
 // Fallback only: people already linked are disabled in the select before submitting.
 function makeMessage(response: Service.ServerException) {
     if (response.statusCode === 409) return 'Esta pessoa já está vinculada a este relato.';
+
     return null;
 }
 
 export function AddInvolvementForm({ recordId, linkedPersonIds, onAdded }: Props) {
     const [people, setPeople] = useState<Person[]>([]);
     const [isSending, setIsSending] = useState(false);
+
     const app = App.useApp();
 
     async function fetchPeople() {
         const response = await listPeople();
-        if(hasServiceError(response)) {
+
+        if (hasServiceError(response)) {
             handleServiceError(app, response);
             return;
         }
+
         setPeople(response.data.people);
     }
 
@@ -56,16 +60,21 @@ export function AddInvolvementForm({ recordId, linkedPersonIds, onAdded }: Props
 
     async function handleSubmit(values: Values) {
         setIsSending(true);
+
         const response = await createInvolvement(recordId, values);
+
         setIsSending(false);
-        if(hasServiceError(response)) {
+
+        if (hasServiceError(response)) {
             handleServiceError(app, response, makeMessage);
             return;
         }
+
         onAdded();
     }
 
     const personOptions: { value: number; label: string; disabled: boolean }[] = [];
+
     for (const person of people) {
         personOptions.push({
             value: person.id,
@@ -89,12 +98,14 @@ export function AddInvolvementForm({ recordId, linkedPersonIds, onAdded }: Props
                     style={{ width: 280 }}
                 />
             </Form.Item>
+
             <Form.Item
                 name="type"
                 rules={[{ required: true, message: 'Escolha um tipo.' }]}
             >
                 <Select placeholder="Tipo" options={TYPE_OPTIONS} style={{ width: 160 }} />
             </Form.Item>
+
             <Button type="primary" htmlType="submit" loading={isSending}>
                 Adicionar
             </Button>
